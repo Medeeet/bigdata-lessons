@@ -1,14 +1,3 @@
-"""
-Views — HTTP сұраулар өңдеушілері.
-
-Маршруттар:
-    /                    → index_view      — бас бет (жүктеу формасы)
-    /process/<id>/       → process_view    — файлды өңдеу
-    /results/<id>/       → results_view    — нәтижені браузерде көрсету
-    /download/<id>/      → download_view   — нәтижені жүктеп алу
-    /history/            → history_view    — жүктелген файлдар тарихы
-"""
-
 import time
 import os
 from django.shortcuts import render, redirect, get_object_or_404
@@ -20,14 +9,23 @@ from .forms import FileUploadForm, ProcessingOptionsForm
 from .utils.file_loader import load_file_to_dataframe
 from .utils.result_exporter import export_result_as_csv, export_result_as_json
 
-# Студент іске асыратын функциялар:
-from .utils.data_cleaner import (
-    get_shape,
-    get_null_info,
-    get_numeric_stats,
-    get_top_values,
-    clean_data,
-)
+
+from .utils.data_cleaner import DataCleaner
+
+def your_view_function(request):
+    df = load_file_to_dataframe(file_path)
+
+
+    cleaner = DataCleaner(df)
+
+
+    context = {
+        'shape': cleaner.get_shape(),
+        'null_info': cleaner.get_null_info(),
+        'stats': cleaner.get_numeric_stats(),
+    }
+
+    return render(request, 'result.html', context)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -87,34 +85,49 @@ def process_view(request, file_id: int):
             try:
                 # 1. Файлды жүктеп DataFrame-ге айналдыру
                 file_path = file_record.file.path
-                df = load_file_to_dataframe(file_path, file_record.file_type)
 
-                # Деректерді тазалау (қосымша)
-                df = clean_data(df)
+                # DataCleaner объектісін жасау (ол файлды өзі оқиды)
+                cleaner = DataCleaner(file_path)
+
+
+                cleaner.clean_data()
 
                 # 2. Нәтиже объектін дайындау
                 result_data = {}
 
-                # ТЗ 2.2 — Жол/баған саны
+                # Жол/баған саны
                 if opts.get('show_shape'):
-                    result_data['shape'] = get_shape(df)
+                    # Класс әдісін шақыру: cleaner.get_shape()
+                    shape = cleaner.get_shape()
+                    result_data['shape'] = {
+                        'row_count': shape[0],
+                        'column_count': shape[1],
+                        'column_names': list(cleaner.df.columns)
+                    }
 
-                # ТЗ 2.2 — Null мәндер
+                # Null мәндер
                 if opts.get('show_nulls'):
-                    result_data['null_info'] = get_null_info(df)
+                    nulls = cleaner.get_null_info()
+                    result_data['null_info'] = {
+                        'null_counts': nulls.to_dict(),
+                        'total_nulls': int(nulls.sum())
+                    }
 
-                # ТЗ 2.2 — Сандық статистика
+
                 if opts.get('show_stats'):
-                    result_data['numeric_stats'] = get_numeric_stats(df)
+                    stats = cleaner.get_numeric_stats()
+                    result_data['numeric_stats'] = stats.to_dict()
 
-                # ТЗ 2.2 — Top-N мәндер
+
                 if opts.get('show_top_values'):
                     top_n = opts.get('top_n') or 5
-                    result_data['top_values'] = get_top_values(df, top_n=top_n)
+
+                    first_col = cleaner.df.columns[0]
+                    result_data['top_values'] = cleaner.get_top_values(first_col).to_dict()
 
                 elapsed = time.time() - start_time
 
-                # 3. ProcessingResult дерекқорға сақтау
+
                 shape = result_data.get('shape', {})
                 null_info = result_data.get('null_info', {})
                 numeric = result_data.get('numeric_stats', {})
