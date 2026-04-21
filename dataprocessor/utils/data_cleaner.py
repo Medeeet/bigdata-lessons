@@ -1,185 +1,92 @@
-"""
-████████████████████████████████████████████████████████████████████████
-  СТУДЕНТКЕ АРНАЛҒАН ТАПСЫРМА — осы файлдың барлық TODO бөлімдерін толтыр
-████████████████████████████████████████████████████████████████████████
-
-Бұл модуль ТЗ 2.2 талаптарын іске асырады:
-  ✅  get_shape()        — жол/баған саны
-  ✅  get_null_info()    — бос мәндер статистикасы
-  ✅  get_numeric_stats()— min / max / mean
-  ✅  get_top_values()   — ең жиі кездесетін мәндер
-  ➕  clean_data()       — деректерді тазалау (Қосымша)
-
-Барлық функция pandas DataFrame қабылдайды және dict қайтарады.
-"""
-
 import pandas as pd
 from typing import Any
 
-
-# ═══════════════════════════════════════════════════════════════════════
 # 1. ЖОЛ / БАҒАН САНЫ
-# ═══════════════════════════════════════════════════════════════════════
 
 def get_shape(df: pd.DataFrame) -> dict:
-    """
-    DataFrame-дің жол және баған санын қайтарады.
+    row_count, column_count = df.shape
+    column_names = df.columns.tolist()
 
-    Мысал нәтиже:
-        {
-            'row_count': 1500,
-            'column_count': 8,
-            'column_names': ['id', 'name', 'age', ...]
-        }
+    return {
+        'row_count': row_count,
+        'column_count': column_count,
+        'column_names': column_names
+    }
 
-    TODO (СТУДЕНТ):
-        1. df.shape арқылы жол және баған санын алыңыз.
-        2. df.columns.tolist() арқылы баған атауларын алыңыз.
-        3. Нәтижені dict ретінде қайтарыңыз.
-    """
-    # ▼▼▼ КОДТЫ ОСЫДАН БАСТАҢЫЗ ▼▼▼
-
-    raise NotImplementedError("get_shape() функциясын іске асырыңыз!")
-
-    # ▲▲▲ КОДТЫ ОСЫМЕН АЯҚТАҢЫЗ ▲▲▲
-
-
-# ═══════════════════════════════════════════════════════════════════════
 # 2. БОС МӘНДЕР (NULL) СТАТИСТИКАСЫ
-# ═══════════════════════════════════════════════════════════════════════
 
 def get_null_info(df: pd.DataFrame) -> dict:
-    """
-    Әр бағандағы бос мәндер (NaN/None) санын есептейді.
+    null_series = df.isnull().sum()
+    null_dict = null_series.to_dict()
 
-    Мысал нәтиже:
-        {
-            'null_counts': {'name': 0, 'age': 12, 'salary': 3},
-            'total_nulls': 15,
-            'null_percent': {'name': 0.0, 'age': 8.0, 'salary': 2.0}
-        }
+    total_nulls = int(null_series.sum())
+    row_count = len(df)
 
-    TODO (СТУДЕНТ):
-        1. df.isnull().sum() арқылы әр бағандың null санын алыңыз.
-        2. Жалпы null санын есептеңіз.
-        3. Пайыздық үлесін есептеңіз: (null / жол_саны) * 100
-        4. Нәтижені dict ретінде қайтарыңыз.
+    null_percent = {
+        col: round((count / row_count) * 100, 2)
+        for col, count in null_dict.items()
+    }
 
-    Кеңес:
-        null_series = df.isnull().sum()
-        null_dict = null_series.to_dict()
-    """
-    # ▼▼▼ КОДТЫ ОСЫДАН БАСТАҢЫЗ ▼▼▼
+    return {
+        'null_counts': null_dict,
+        'total_nulls': total_nulls,
+        'null_percent': null_percent
+    }
 
-    raise NotImplementedError("get_null_info() функциясын іске асырыңыз!")
-
-    # ▲▲▲ КОДТЫ ОСЫМЕН АЯҚТАҢЫЗ ▲▲▲
-
-
-# ═══════════════════════════════════════════════════════════════════════
 # 3. САНДЫҚ БАҒАНДАР СТАТИСТИКАСЫ
-# ═══════════════════════════════════════════════════════════════════════
 
 def get_numeric_stats(df: pd.DataFrame) -> dict:
-    """
-    Сандық (numeric) бағандар бойынша min, max, орташа мән есептейді.
+    numeric_df = df.select_dtypes(include='number')
+    stats = {}
 
-    Мысал нәтиже:
-        {
-            'stats': {
-                'age':    {'min': 18,  'max': 65,    'mean': 34.7},
-                'salary': {'min': 500, 'max': 15000, 'mean': 4200.5},
-            },
-            'numeric_columns': ['age', 'salary']
+    for col in numeric_df.columns:
+        stats[col] = {
+            'min': round(float(numeric_df[col].min()), 2),
+            'max': round(float(numeric_df[col].max()), 2),
+            'mean': round(float(numeric_df[col].mean()), 2),
         }
 
-    TODO (СТУДЕНТ):
-        1. df.select_dtypes(include='number') арқылы сандық бағандарды алыңыз.
-        2. Әр баған үшін min(), max(), mean() есептеңіз.
-        3. round() арқылы мәндерді 2 дұрыс цифрға дейін дөңгелектеңіз.
-        4. Нәтижені dict ретінде қайтарыңыз.
+    return {
+        'stats': stats,
+        'numeric_columns': numeric_df.columns.tolist()
+    }
 
-    Кеңес:
-        numeric_df = df.select_dtypes(include='number')
-        for col in numeric_df.columns:
-            ...
-    """
-    # ▼▼▼ КОДТЫ ОСЫДАН БАСТАҢЫЗ ▼▼▼
-
-    raise NotImplementedError("get_numeric_stats() функциясын іске асырыңыз!")
-
-    # ▲▲▲ КОДТЫ ОСЫМЕН АЯҚТАҢЫЗ ▲▲▲
-
-
-# ═══════════════════════════════════════════════════════════════════════
 # 4. ЕҢ ЖИІІ КЕЗДЕСЕТІН МӘНДЕР (TOP-N)
-# ═══════════════════════════════════════════════════════════════════════
 
 def get_top_values(df: pd.DataFrame, top_n: int = 5) -> dict:
-    """
-    Әр бағандағы ең жиі кездесетін top_n мәнді қайтарады.
+    top_values = {}
 
-    Мысал нәтиже (top_n=3):
-        {
-            'top_values': {
-                'city': [
-                    {'value': 'Алматы',   'count': 320},
-                    {'value': 'Астана',   'count': 210},
-                    {'value': 'Шымкент',  'count': 95},
-                ],
-                'status': [
-                    {'value': 'active',   'count': 800},
-                    {'value': 'inactive', 'count': 200},
-                ],
-            }
-        }
+    for col in df.columns:
+        value_counts = df[col].value_counts().head(top_n)
 
-    TODO (СТУДЕНТ):
-        1. df.columns арқылы барлық бағандарды аралаңыз.
-        2. Әр баған үшін df[col].value_counts().head(top_n) қолданыңыз.
-        3. Нәтижені жоғарыдағы форматқа сай dict-ке айналдырыңыз.
+        top_values[col] = [
+            {'value': idx, 'count': int(cnt)}
+            for idx, cnt in value_counts.items()
+        ]
 
-    Параметрлер:
-        df    — pandas DataFrame
-        top_n — ең жиі мәндер саны (default: 5)
-    """
-    # ▼▼▼ КОДТЫ ОСЫДАН БАСТАҢЫЗ ▼▼▼
+    return {
+        'top_values': top_values
+    }
 
-    raise NotImplementedError("get_top_values() функциясын іске асырыңыз!")
-
-    # ▲▲▲ КОДТЫ ОСЫМЕН АЯҚТАҢЫЗ ▲▲▲
-
-
-# ═══════════════════════════════════════════════════════════════════════
-# 5. ДЕРЕКТЕРДІ ТАЗАЛАУ — ҚОСЫМША ТАПСЫРМА (+5 балл)
-# ═══════════════════════════════════════════════════════════════════════
+# 5. ДЕРЕКТЕРДІ ТАЗАЛАУ — ҚОСЫМША ТАПСЫРМА
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Деректерді тазалайды және тазаланған DataFrame қайтарады.
-
-    TODO (СТУДЕНТ — қосымша):
-        Кем дегенде 2 тазалау операциясын іске асырыңыз:
-
-        Мысалдар:
-          - Толықтай қайталанатын жолдарды жою: df.drop_duplicates()
-          - Бос мәндерді орташамен толтыру: df[col].fillna(df[col].mean())
-          - Жол басы/соңы бос орындарды жою: df[col].str.strip()
-          - Баған атауларын кіші әріпке келтіру: df.columns.str.lower()
-
-    Параметрлер:
-        df — бастапқы DataFrame
-
-    Қайтарады:
-        pd.DataFrame — тазаланған DataFrame
-    """
-    # ▼▼▼ КОДТЫ ОСЫДАН БАСТАҢЫЗ ▼▼▼
-
-    # Мысал (студент толықтырады):
     cleaned_df = df.copy()
 
-    # TODO: тазалау операцияларын қосыңыз
+    # 1) Баған атауларын кіші әріпке келтіру
+    cleaned_df.columns = cleaned_df.columns.str.lower()
+
+    # 2) Қайталанатын жолдарды жою
+    cleaned_df = cleaned_df.drop_duplicates()
+
+    # 3) Сандық бағандардағы бос мәндерді орташамен толтыру
+    numeric_cols = cleaned_df.select_dtypes(include='number').columns
+    for col in numeric_cols:
+        cleaned_df[col] = cleaned_df[col].fillna(cleaned_df[col].mean())
+
+    # 4) Жолдық (string) бағандардағы бос орындарды жою
+    string_cols = cleaned_df.select_dtypes(include='object').columns
+    for col in string_cols:
+        cleaned_df[col] = cleaned_df[col].astype(str).str.strip()
 
     return cleaned_df
-
-    # ▲▲▲ КОДТЫ ОСЫМЕН АЯҚТАҢЫЗ ▲▲▲
